@@ -7,18 +7,18 @@ import { audit, migrate, one, transaction } from './repository.mjs';
 import { createWorker } from './worker.mjs';
 import { createReporter } from './monitor.mjs';
 
-function httpsUrl(value, originOnly=false) {
+function httpsUrl(setting, originOnly=false) {
   let url;
-  try { url=new URL(value); } catch { throw new Error('Missing or invalid integration or public URL.'); }
+  try { url=new URL(process.env[setting]); } catch { throw new Error(`Set ${setting} to a valid HTTPS URL.`); }
   if (url.protocol!=='https:' || url.username || url.password || url.hash || url.search || (originOnly && url.pathname!=='/')) {
-    throw new Error('Integration and public URLs must use HTTPS.');
+    throw new Error(`${setting} must be an HTTPS ${originOnly ? 'origin without a path' : 'URL'} without credentials, query or fragment.`);
   }
   return originOnly ? url.origin : url;
 }
 
 function geoResolver() {
   if (!process.env.MADAR_GEO_URL) return undefined;
-  const base=httpsUrl(process.env.MADAR_GEO_URL);
+  const base=httpsUrl('MADAR_GEO_URL');
   return async ip=>{
     const url=new URL(base);
     url.searchParams.set('ip',ip);
@@ -75,6 +75,8 @@ if (production && command==='serve' && !integrations.methods.size && !process.en
 const pool=new pg.Pool({ connectionString:process.env.DATABASE_URL, connectionTimeoutMillis:5000, statement_timeout:10000, max:12 });
 pool.on('error',error=>report('postgres.connection',error));
 try {
+  const originSetting=['MADAR_PUBLIC_ORIGIN','PUBLIC_URL','APP_URL'].find(name=>process.env[name]) ?? 'MADAR_PUBLIC_ORIGIN';
+  const publicOrigin=command==='serve' ? httpsUrl(originSetting,true) : null;
   await migrate(pool,{ providerConfig:external.providers });
   if (command==='migrate') {
     const email=process.env.KD1S_OWNER_EMAIL;
@@ -100,7 +102,7 @@ try {
   } else {
     const runningWorker=command==='worker';
     const server=runningWorker ? null : operationalServer(pool,{ integrations,jwtKey:process.env.MADAR_JWT_SECRET,production,revocations,report,minimumDepositCents,
-      publicOrigin:httpsUrl(process.env.MADAR_PUBLIC_ORIGIN,true), proofOrigin:process.env.MADAR_PROOF_ORIGIN ? httpsUrl(process.env.MADAR_PROOF_ORIGIN,true) : null,
+      publicOrigin, proofOrigin:process.env.MADAR_PROOF_ORIGIN ? httpsUrl('MADAR_PROOF_ORIGIN',true) : null,
       trustProxy:process.env.MADAR_TRUST_PROXY==='1',geoLookup:geoResolver() });
     const worker=createWorker(pool,integrations,{ notify:telegramNotifier(),active:runningWorker,report });
     if (server) {
