@@ -1,0 +1,23 @@
+{
+  "name": "madar-marketing",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "engines": {
+    "node": ">=24.7"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server.mjs",
+    "start:postgres": "node --env-file-if-exists=.env operational/main.mjs serve",
+    "worker": "node --env-file-if-exists=.env operational/main.mjs worker",
+    "migrate:postgres": "node --env-file-if-exists=.env operational/main.mjs migrate",
+    "promote-admin": "node --env-file-if-exists=.env operational/main.mjs promote-admin",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.5.16"
+  }
+}

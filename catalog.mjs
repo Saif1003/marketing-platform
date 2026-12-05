@@ -1,0 +1,31 @@
+const catalog = [
+  { id: 'design', icon: '✦', group: 'creative', ar: 'تصميم الهوية البصرية', en: 'Visual identity design', price: 4500, min: 1, max: 10, trial: false },
+  { id: 'ig-reach', icon: '◎', group: 'instagram', ar: 'حملة وصول على إنستغرام', en: 'Instagram reach campaign', price: 3, min: 100, max: 50000, trial: true },
+  { id: 'tt-video', icon: '♪', group: 'tiktok', ar: 'حملة مشاهدات على تيك توك', en: 'TikTok video campaign', price: 2, min: 100, max: 50000, trial: true },
+  { id: 'yt-video', icon: '▶', group: 'youtube', ar: 'حملة ترويج فيديو على يوتيوب', en: 'YouTube promotion campaign', price: 5, min: 100, max: 50000, trial: false },
+  { id: 'fb-reach', icon: 'f', group: 'facebook', ar: 'حملة وصول على فيسبوك', en: 'Facebook reach campaign', price: 3, min: 100, max: 50000, trial: false },
+  { id: 'tg-content', icon: '◈', group: 'telegram', ar: 'إدارة محتوى قناة تيليجرام', en: 'Telegram content management', price: 2500, min: 1, max: 30, trial: false },
+  { id: 'x-content', icon: '𝕏', group: 'x', ar: 'كتابة محتوى لمنصة X', en: 'Content writing for X', price: 1200, min: 1, max: 30, trial: false },
+  { id: 'video-edit', icon: '◉', group: 'creative', ar: 'إنتاج فيديو إعلاني', en: 'Advertising video production', price: 6000, min: 1, max: 10, trial: false },
+  { id: 'management', icon: '▣', group: 'creative', ar: 'إدارة حسابات الأعمال', en: 'Business account management', price: 9000, min: 1, max: 12, trial: false },
+  { id: 'resume', icon: '▤', group: 'creative', ar: 'كتابة سيرة ذاتية', en: 'Résumé writing', price: 2500, min: 1, max: 10, trial: false },
+  { id: 'ig-followers', icon: '◎', group: 'instagram', ar: 'متابعو إنستغرام', en: 'Instagram followers', price: 6, min: 100, max: 50000, trial: false },
+  { id: 'ig-likes', icon: '◎', group: 'instagram', ar: 'إعجابات إنستغرام', en: 'Instagram likes', price: 2, min: 100, max: 50000, trial: false },
+  { id: 'ig-stories', icon: '◎', group: 'instagram', ar: 'مشاهدات قصص إنستغرام', en: 'Instagram story views', price: 2, min: 100, max: 50000, trial: false },
+  { id: 'ig-comments', icon: '◎', group: 'instagram', ar: 'تعليقات إنستغرام', en: 'Instagram comments', price: 15, min: 10, max: 1000, trial: false },
+  { id: 'tt-engagement', icon: '♪', group: 'tiktok', ar: 'تفاعل تيك توك', en: 'TikTok engagement', price: 4, min: 100, max: 50000, trial: false },
+  { id: 'tg-members', icon: '◈', group: 'telegram', ar: 'أعضاء تيليجرام', en: 'Telegram members', price: 5, min: 100, max: 50000, trial: false },
+  { id: 'x-engagement', icon: '𝕏', group: 'x', ar: 'تفاعل منصة X', en: 'X engagement', price: 4, min: 100, max: 50000, trial: false },
+  { id: 'fb-engagement', icon: 'f', group: 'facebook', ar: 'تفاعل فيسبوك', en: 'Facebook engagement', price: 4, min: 100, max: 50000, trial: false },
+  { id: 'yt-engagement', icon: '▶', group: 'youtube', ar: 'تفاعل يوتيوب', en: 'YouTube engagement', price: 5, min: 100, max: 50000, trial: false },
+  { id: 'ig-reels', icon: '◎', group: 'instagram', ar: 'مشاهدات ريلز إنستغرام', en: 'Instagram Reels views', price: 2, min: 100, max: 50000, trial: false },
+  { id: 'tt-promotion', icon: '♪', group: 'tiktok', ar: 'حملة ترويج حساب تيك توك', en: 'TikTok account promotion', price: 7, min: 100, max: 25000, trial: false },
+  { id: 'x-promotion', icon: '𝕏', group: 'x', ar: 'حملة نشر على منصة X', en: 'X publishing campaign', price: 8, min: 100, max: 25000, trial: false },
+  { id: 'ad-design', icon: '✦', group: 'creative', ar: 'تصميم إعلانات وصور', en: 'Ad and image design', price: 3500, min: 1, max: 20, trial: false },
+  { id: 'infographic', icon: '◉', group: 'creative', ar: 'إنتاج فيديو إنفوغرافيك', en: 'Infographic video production', price: 8500, min: 1, max: 10, trial: false },
+  { id: 'article', icon: '▤', group: 'creative', ar: 'كتابة مقالات تعريفية', en: 'Editorial article writing', price: 4200, min: 1, max: 20, trial: false },
+];
+
+// Retain the per-unit API field for existing partner implementations.
+export const services = catalog.map(service => ({ ...service,
+  ratePer1000: service.price * 1000, pricingUnit: service.max >= 1000 ? 1000 : 1 }));

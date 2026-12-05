@@ -1,0 +1,33 @@
+groups:
+  - name: madar
+    rules:
+      - alert: MadarHostMetricsUnavailable
+        expr: up{job="madar-node"} == 0
+        for: 3m
+        labels: {severity: critical}
+        annotations: {summary: "Madar host monitoring is unreachable"}
+      - alert: MadarCPUHigh
+        expr: 1 - avg by (instance) (rate(node_cpu_seconds_total{job="madar-node",mode="idle"}[5m])) > 0.90
+        for: 10m
+        labels: {severity: warning}
+        annotations: {summary: "Madar CPU usage is above 90%"}
+      - alert: MadarRAMLow
+        expr: node_memory_MemAvailable_bytes{job="madar-node"} / node_memory_MemTotal_bytes{job="madar-node"} < 0.10
+        for: 10m
+        labels: {severity: warning}
+        annotations: {summary: "Madar available memory is below 10%"}
+      - alert: MadarDiskLow
+        expr: node_filesystem_avail_bytes{job="madar-node",mountpoint="/"} / node_filesystem_size_bytes{job="madar-node",mountpoint="/"} < 0.15
+        for: 10m
+        labels: {severity: warning}
+        annotations: {summary: "Madar root filesystem has less than 15% free space"}
+      - alert: MadarNotReady
+        expr: probe_success{job="madar-https"} == 0 or up{job="madar-https"} == 0
+        for: 3m
+        labels: {severity: critical}
+        annotations: {summary: "Madar HTTPS or PostgreSQL readiness failed"}
+      - alert: MadarBackupStale
+        expr: (time() - madar_backup_last_success_timestamp_seconds{job="madar-node"} > 108000) or (up{job="madar-node"} == 1 unless on(instance) madar_backup_last_success_timestamp_seconds{job="madar-node"})
+        for: 15m
+        labels: {severity: critical}
+        annotations: {summary: "Madar has no successful backup within the last 30 hours"}

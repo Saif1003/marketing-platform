@@ -1,0 +1,12 @@
+{
+  "Rules": [
+    {
+      "ID": "madar-postgres-backup-retention",
+      "Status": "Enabled",
+      "Filter": { "Prefix": "madar/postgres/" },
+      "Expiration": { "Days": 30 },
+      "NoncurrentVersionExpiration": { "NoncurrentDays": 1 },
+      "AbortIncompleteMultipartUpload": { "DaysAfterInitiation": 1 }
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+[sshd]
+enabled = true
+backend = systemd
+port = 2222
+maxretry = 5
+findtime = 15m
+bantime = 24h

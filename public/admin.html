@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>زدني | الإدارة</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/admin.js"></script>
+</head>
+<body>
+  <header class="topbar"><a class="brand" href="/"><strong>زدني</strong><span class="brand-mark" aria-hidden="true">↗</span></a><strong>لوحة الإدارة</strong></header>
+  <main class="admin-page">
+    <nav class="filters" aria-label="الإدارة">
+      <a class="button secondary" href="/admin/deposits">طلبات الشحن</a>
+      <a class="button secondary" href="/admin/services">الخدمات</a>
+      <a class="button secondary" href="/admin/providers">المزودون</a>
+      <a class="button secondary" href="/admin/audit-logs">سجل التدقيق</a>
+    </nav>
+    <div class="page-title"><h1 id="admin-title">لوحة الإدارة</h1></div>
+    <p id="admin-status" role="status" class="subtle"></p>
+    <div id="admin-content"></div>
+  </main>
+  <footer><span>© 2026 زدني. جميع الحقوق محفوظة.</span><nav aria-label="السياسات"><a href="/terms">الشروط</a><a href="/privacy-policy">الخصوصية</a><a href="/return">الاسترداد</a></nav></footer>
+  <dialog id="admin-dialog" aria-labelledby="review-title"><section class="panel-body"></section></dialog>
+</body>
+</html>
