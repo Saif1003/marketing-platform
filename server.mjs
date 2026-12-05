@@ -4,6 +4,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { createHash, createHmac, randomBytes, randomUUID, scrypt, timingSafeEqual } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { isIP } from 'node:net';
+import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { resolve, join } from 'node:path';
 import { promisify } from 'node:util';
@@ -552,10 +553,10 @@ export function createPlatform({ database = ':memory:', demo = false, providerCa
   return { server, takeReset(email) { const entry = resetOutbox.get(email); resetOutbox.delete(email); return entry?.expires > Date.now() ? entry.reset : null; } };
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+async function startLocalServer() {
   const demo = process.env.MADAR_DEMO !== '0';
-  const directory = process.env.MADAR_DATA_DIR ? resolve(process.env.MADAR_DATA_DIR) :
-    fileURLToPath(new URL(demo ? './data/' : './data/live/', import.meta.url));
+  const configuredDirectory = process.env.MADAR_DATA_DIR || process.env.DATA_DIR;
+  const directory = configuredDirectory ? resolve(configuredDirectory) : join(tmpdir(), demo ? 'data' : 'data/live');
   mkdirSync(directory, { recursive: true, mode: 0o700 });
   const secretPath = join(directory, 'webhook.key');
   const options = { database: join(directory, 'madar.sqlite'), demo };
@@ -588,4 +589,9 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
       }
     });
   }
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  if (process.env.DATABASE_URL) await import('./operational/main.mjs');
+  else await startLocalServer();
 }

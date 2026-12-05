@@ -104,11 +104,13 @@ try {
       trustProxy:process.env.MADAR_TRUST_PROXY==='1',geoLookup:geoResolver() });
     const worker=createWorker(pool,integrations,{ notify:telegramNotifier(),active:runningWorker,report });
     if (server) {
+      const host=process.env.PORT ? '0.0.0.0' : '127.0.0.1';
+      const port=Number(process.env.PORT || process.env.MADAR_PORT || 4173);
       await new Promise((ready,fail)=>{
         server.once('error',fail);
-        server.listen(Number(process.env.MADAR_PORT ?? 4173),'127.0.0.1',ready);
+        server.listen(port,host,ready);
       });
-      console.log(`Madar PostgreSQL API listening on 127.0.0.1:${server.address().port}`);
+      console.log(`Madar PostgreSQL API listening on ${host}:${server.address().port}`);
     } else console.log('Madar PostgreSQL worker is running.');
     let stopping=false;
     const stop=async()=>{
