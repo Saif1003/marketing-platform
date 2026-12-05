@@ -1,9 +1,8 @@
-import { argon2, createCipheriv, createDecipheriv, createHash, createHmac, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
-import { promisify } from 'node:util';
+import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
+import argon2 from 'argon2';
 import { audit, one, transaction } from './repository.mjs';
 import { emailValid, passwordValid, requireRule, uuid } from './rules.mjs';
 
-const derive = promisify(argon2);
 const accessLife = 15 * 60;
 const refreshLife = 14 * 86400;
 const header = Buffer.from('{"alg":"dir","enc":"A256GCM","typ":"JWT"}').toString('base64url');
@@ -12,7 +11,10 @@ const token = () => randomBytes(32).toString('hex');
 const opaque = value => typeof value === 'string' && /^[a-f0-9]{64}$/.test(value);
 
 export async function passwordHash(password, salt = randomBytes(16)) {
-  const result = await derive('argon2id', { message: Buffer.from(password), nonce: salt, parallelism: 1, memory: 65536, passes: 3, tagLength: 32 });
+  const result = await argon2.hash(password, {
+    type: argon2.argon2id, version: 0x13, salt, parallelism: 1,
+    memoryCost: 65536, timeCost: 3, hashLength: 32, raw: true,
+  });
   return `argon2id:${salt.toString('hex')}:${result.toString('hex')}`;
 }
 

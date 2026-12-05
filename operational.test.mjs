@@ -4,10 +4,17 @@ import { once } from 'node:events';
 import { test } from 'node:test';
 import { PGlite } from '@electric-sql/pglite';
 import pg from 'pg';
+import { passwordHash } from './operational/auth.mjs';
 import { operationalServer } from './operational/http.mjs';
 import { migrate } from './operational/repository.mjs';
 import { createWorker } from './operational/worker.mjs';
 import { createReporter } from './operational/monitor.mjs';
+
+test('password hashes match the Argon2id format and digest used by existing accounts', async () => {
+  const salt = Buffer.from('00112233445566778899aabbccddeeff', 'hex');
+  const stored = 'argon2id:00112233445566778899aabbccddeeff:cb8a6f309c0d5fb3c521e93b49172103c39c17614f11bb097405f8fb5388ec18';
+  assert.equal(await passwordHash('compatibility fixture', salt), stored);
+});
 
 function embeddedPool(database) {
   let tail=Promise.resolve();
